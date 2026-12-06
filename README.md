@@ -2,7 +2,7 @@
 
 [![Presentation preview](docs/media/showcase.gif)](https://sajjad-shahali.github.io/Adaptive-Embodied-Ai-Agent-showcase/)
 
-**[Open the presentation](https://sajjad-shahali.github.io/Adaptive-Embodied-Ai-Agent-showcase/)** · **[Watch the video (MP4)](docs/media/showcase.mp4)**
+**[Open the presentation](https://sajjad-shahali.github.io/Adaptive-Embodied-Ai-Agent-showcase/)** · **[Watch the video](https://sajjad-shahali.github.io/Adaptive-Embodied-Ai-Agent-showcase/media/showcase.mp4)**
 
 This is a public showcase of my M.Sc. thesis project at **Politecnico di Torino** (2026), developed in collaboration with **Teoresi Group**. It describes what the system does, how it is evaluated and what has been found so far. The source code lives in a private repository.
 
