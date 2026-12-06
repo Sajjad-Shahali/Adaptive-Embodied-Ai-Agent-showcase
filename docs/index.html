@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive Embodied AI Agent — Greeting Robot</title>
+<meta name="description" content="M.Sc. thesis (Politecnico di Torino, with Teoresi Group): an LLM + RAG reception-robot agent with a learned, safety-constrained strategy router.">
+<link rel="icon" href="data:,">
+<style>
+:root{--paper:#ebe8df;--ink:#121110;--blue:#2430ff;--red:#ff4a1c;--acid:#e4ff3a;--white:#fbfaf6;
+--d:Anton,Impact,"Haettenschweiler","Arial Narrow Bold",sans-serif;--b:Archivo,"Segoe UI",Arial,sans-serif;--m:"IBM Plex Mono",Consolas,"Cascadia Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-snap-type:y mandatory;scrollbar-color:var(--ink) var(--paper)}
+body{background:var(--paper);color:var(--ink);font:17px/1.45 var(--b);overflow-x:clip}
+body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.16;mix-blend-mode:multiply;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3{font-family:var(--d);font-weight:400;text-transform:uppercase;line-height:.94;letter-spacing:.005em}
+h2{font-size:clamp(34px,min(5.6vw,9vh),96px)}
+h3{font-size:clamp(20px,min(2.4vw,3.9vh),40px)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+#bar{position:fixed;top:0;left:0;height:6px;width:100%;background:var(--red);transform-origin:0 50%;transform:scaleX(0);z-index:70}
+#chap{position:fixed;top:14px;left:14px;z-index:70;font:600 12px var(--m);letter-spacing:.14em;text-transform:uppercase;background:var(--ink);color:var(--acid);padding:6px 10px;max-width:50vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tools{position:fixed;top:12px;right:14px;z-index:70;display:flex;gap:6px}
+#tools button{font:600 12px var(--m);letter-spacing:.08em;text-transform:uppercase;background:var(--white);color:var(--ink);border:2px solid var(--ink);padding:5px 10px;box-shadow:3px 3px 0 var(--ink)}
+#tools button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+#count{position:fixed;right:14px;bottom:12px;z-index:70;font:600 11px var(--m);background:var(--ink);color:var(--paper);padding:4px 8px}
+#menu{position:fixed;inset:0;z-index:80;background:var(--ink);color:var(--paper);display:none;padding:60px 6vw;overflow:auto}
+#menu.open{display:block}
+#menu ol{list-style:none;columns:2 320px;column-gap:40px;margin-top:24px}
+#menu li button{display:flex;gap:14px;width:100%;text-align:left;background:none;border:0;border-top:2px solid #ffffff33;padding:12px 0;font:400 26px/1 var(--d);text-transform:uppercase}
+#menu li button:hover{color:var(--acid)}
+#menu li b{font:600 12px var(--m);color:var(--acid);padding-top:7px}
+#menu p{font:400 13px/1.7 var(--m);margin-top:24px;opacity:.8}
+
+.scene{min-height:100vh;min-height:100svh;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:64px 28px 44px;text-align:center;overflow:hidden;isolation:isolate}
+.blue{background:var(--blue);color:var(--white)}.red{background:var(--red);color:var(--ink)}.dark{background:var(--ink);color:var(--paper)}.acid{background:var(--acid);color:var(--ink)}.pap{background:var(--paper)}
+.kicker{font:600 clamp(12px,1.6vh,16px) var(--m);letter-spacing:.2em;text-transform:uppercase;display:inline-block;background:var(--ink);color:var(--paper);padding:4px 10px;margin-bottom:1.6vh}
+.dark .kicker,.blue .kicker{background:var(--acid);color:var(--ink)}
+.say{max-width:1100px;margin-top:2vh;font-size:clamp(16px,min(1.9vw,3vh),30px)}
+.fine{font:400 clamp(12px,2vh,19px)/1.45 var(--m);max-width:1200px;margin-top:1.8vh;opacity:.85}
+.ghost{position:absolute;left:-2vw;top:50%;z-index:-1;white-space:nowrap;pointer-events:none;font:400 clamp(160px,30vw,460px)/1 var(--d);text-transform:uppercase;color:transparent;-webkit-text-stroke:2px currentColor;opacity:.09;transform:translateY(-50%)}
+.card{background:var(--white);color:var(--ink);border:3px solid var(--ink);box-shadow:7px 7px 0 var(--ink);padding:14px 18px;text-align:left}
+.dark .card{box-shadow:7px 7px 0 var(--acid)}
+.card h3{margin-bottom:8px}
+.card ul{list-style:none}
+.card li{font-size:clamp(14px,2.3vh,22px);padding:6px 0;border-top:2px solid #12111018}
+.card li:first-child{border-top:0}
+.stamp{display:inline-block;font:400 clamp(18px,min(2.4vw,3.8vh),38px)/1 var(--d);border:.09em solid currentColor;padding:.1em .28em;outline:2px solid currentColor;outline-offset:4px;text-transform:uppercase}
+.badge{display:inline-block;font:600 clamp(10px,1.4vh,14px) var(--m);letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border:2px solid currentColor;vertical-align:middle}
+.badge.done{background:var(--acid);color:var(--ink);border-color:var(--ink)}
+.badge.wip{background:var(--blue);color:var(--white);border-color:var(--ink)}
+.badge.plan{border-style:dashed}
+.badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:1.6vh}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.6vw,40px);width:min(1400px,100%);margin-top:2.6vh;text-align:left}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2vw,30px);width:min(1500px,100%);margin-top:2.6vh;text-align:left}
+.two>*,.three>*{min-width:0}
+svg{display:block;overflow:visible}
+svg text{font-family:var(--m);font-weight:600;fill:currentColor}
+svg .dt{font-family:var(--d);font-weight:400;text-transform:uppercase}
+.fig{width:min(1500px,100%);height:auto;max-height:62vh;margin-top:2.6vh}
+code{font-family:var(--m);font-size:.9em;background:var(--ink);color:var(--acid);padding:1px 6px}
+table{border-collapse:collapse;width:100%;font:600 clamp(12px,2.2vh,20px)/1.3 var(--m);text-align:left}
+th,td{border:2px solid var(--ink);padding:clamp(3px,.7vh,7px) 10px}
+th{background:var(--ink);color:var(--acid);text-transform:uppercase;letter-spacing:.08em}
+td{background:var(--white);color:var(--ink)}
+tr.us td{background:var(--acid)}
+
+/* hero */
+.hero h1{font-size:clamp(70px,min(15vw,22vh),250px);line-height:.86}
+.hero h1 span{display:block}.hero h1 span:nth-child(2){color:var(--blue)}
+.tag{font:400 clamp(20px,min(3vw,4.6vh),46px)/1.05 var(--d);text-transform:uppercase;margin-top:2.4vh}
+.tag mark{background:var(--acid);padding:0 .15em}
+.ticker{position:absolute;bottom:0;left:0;width:100%;overflow:hidden;background:var(--ink);color:var(--acid);font:600 14px var(--m);white-space:nowrap;padding:10px 0;text-align:left}
+.ticker div{display:inline-block;animation:run 40s linear infinite}
+@keyframes run{to{transform:translateX(-50%)}}
+
+/* numbers */
+.big{font:400 clamp(64px,min(11vw,17vh),190px)/.9 var(--d)}
+.big small{font:600 clamp(13px,2vh,18px)/1.3 var(--m);display:block;text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
+.bars{width:min(1150px,100%);margin-top:2.6vh;text-align:left}
+.brow{display:grid;grid-template-columns:310px 1fr 100px;gap:12px;align-items:center;margin-top:9px;font:600 clamp(12px,2.3vh,21px)/1.3 var(--m)}
+.trk{height:clamp(14px,2.4vh,22px);border:2px solid var(--ink);position:relative;background:var(--white)}
+.trk i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.brow.hl .trk i{background:var(--blue)}
+.brow .v{text-align:right}
+
+/* 2x2 */
+.grid22{display:grid;grid-template-columns:240px 1fr 1fr;gap:12px;width:min(1150px,100%);margin-top:2.4vh}
+.grid22>div{border:3px solid var(--ink);padding:12px 14px;text-align:left;font:600 clamp(12px,2.2vh,19px)/1.35 var(--m)}
+.grid22 .h{background:var(--ink);color:var(--acid);font:400 clamp(16px,2.6vh,24px)/1 var(--d);text-transform:uppercase}
+.grid22 .r{background:var(--blue);color:var(--white);font:400 clamp(16px,2.6vh,24px)/1 var(--d);text-transform:uppercase}
+.grid22 .c{background:var(--white)}
+.grid22 .c b{font:400 clamp(24px,4vh,40px)/1 var(--d);display:block}
+.grid22 .c.key{background:var(--acid)}
+.grid22 .e{border:0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:min(1500px,100%);margin-top:2.6vh}
+.step{border:3px solid var(--ink);background:var(--white);color:var(--ink);padding:12px 14px;text-align:left;box-shadow:6px 6px 0 var(--ink)}
+.step b{display:block;font:400 clamp(18px,2.8vh,28px)/1 var(--d);text-transform:uppercase;margin-bottom:6px}
+.step span{display:block;font:400 clamp(12px,2.2vh,19px)/1.5 var(--m)}
+.step.now{background:var(--acid)}
+.lim{display:grid;grid-template-columns:44px 1fr;gap:10px;border-top:3px solid currentColor;padding:clamp(6px,1.3vh,14px) 0;font-size:clamp(13px,2.5vh,24px);line-height:1.35;text-align:left}
+.lim b{font:400 22px/1 var(--d);color:var(--red)}
+.meta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:3vh;font:600 clamp(13px,1.8vh,17px) var(--m)}
+.meta span,.meta a{border:2px solid currentColor;padding:6px 12px;color:inherit;text-decoration:none}
+
+/* static modes */
+.shot #bar,.shot #chap,.shot #tools,.shot #count{display:none}
+.shot .scene{display:none;height:100vh}.shot .scene.on{display:flex}
+.shot .ticker div{animation:none}
+@media (max-width:860px){.two,.three,.steps{grid-template-columns:1fr}.grid22{grid-template-columns:110px 1fr 1fr}.brow{grid-template-columns:120px 1fr 56px}html{scroll-snap-type:none}#chap{display:none}}
+@media print{#bar,#chap,#tools,#count,body::after{display:none}.scene{break-after:page}}
+</style>
+</head>
+<body>
+<div id="bar"></div><div id="chap">00 · Opening</div>
+<div id="tools"><button id="menuBtn" aria-expanded="false">Index</button></div>
+<div id="count">1 / 13</div>
+<nav id="menu" aria-label="Scenes"><h2>Index</h2><ol id="menuList"></ol>
+<p>Keys: → / Space next · ← previous · Home / End · M index. Add <code>?still</code> to the URL for a static, printable page.</p></nav>
+
+<header class="scene pap hero" data-chap="00 · Opening">
+  <div class="ghost">Reception</div>
+  <span class="kicker">M.Sc. thesis · Politecnico di Torino × Teoresi Group · 2026</span>
+  <h1><span>Adaptive</span><span>Embodied</span><span>Agent</span></h1>
+  <p class="tag">A greeting robot that decides to <mark>answer, ask, guide</mark> or hand off.</p>
+  <div class="badges"><span class="badge done">LLM tool calling</span><span class="badge done">RAG with abstention</span><span class="badge done">Contextual-bandit router</span><span class="badge wip">Bilingual benchmark</span><span class="badge plan">On-robot validation</span></div>
+  <div class="ticker"><div>SAFETY OUTSIDE LEARNING · PRE-SPECIFIED, HASH-LOCKED PROTOCOL · TUNED BASELINE, NOT A WEAK ONE · REPORT NULL RESULTS · SAFETY OUTSIDE LEARNING · PRE-SPECIFIED, HASH-LOCKED PROTOCOL · TUNED BASELINE, NOT A WEAK ONE · REPORT NULL RESULTS · </div></div>
+</header>
+
+<section class="scene dark" data-chap="01 · The problem">
+  <span class="kicker">The problem</span>
+  <h2>A receptionist robot<br>must not improvise</h2>
+  <p class="say">Visitors ask where a room is, when an office opens, or to be walked somewhere. A language model can answer fluently, and that is the risk: a wrong room, an invented opening time, or a movement the robot should not make.</p>
+  <div class="three">
+    <div class="card"><h3>Grounded answers</h3><ul><li>Answers come from a knowledge base with sources.</li><li>Abstain when evidence is weak, stale or conflicting.</li></ul></div>
+    <div class="card"><h3>Safe actions</h3><ul><li>The model only proposes robot skills.</li><li>A deterministic guard authorises every action.</li></ul></div>
+    <div class="card"><h3>Adaptive behaviour</h3><ul><li>Learn when to answer directly, ask a question, guide or call staff.</li><li>Compared against a well-tuned rule.</li></ul></div>
+  </div>
+</section>
+
+<section class="scene pap" data-chap="02 · Architecture">
+  <span class="kicker">Architecture</span>
+  <h2>Safety sits outside the model</h2>
+  <svg class="fig" viewBox="0 0 1200 380" role="img" aria-label="Pipeline from visitor input through safety filter, retrieval, router and guarded LLM to the robot interface">
+    <g font-size="15">
+      <g><rect x="0" y="40" width="190" height="110" fill="#121110"/><text x="95" y="88" text-anchor="middle" class="dt" font-size="24" style="fill:#fbfaf6">Visitor</text><text x="95" y="118" text-anchor="middle" font-size="13" style="fill:#e4ff3a">speech or text</text></g>
+      <g><rect x="250" y="40" width="190" height="110" fill="#2430ff"/><text x="345" y="88" text-anchor="middle" class="dt" font-size="24" style="fill:#fbfaf6">Safety filter</text><text x="345" y="113" text-anchor="middle" font-size="13" style="fill:#fbfaf6">stop · emergency</text><text x="345" y="133" text-anchor="middle" font-size="13" style="fill:#fbfaf6">out of scope</text></g>
+      <g><rect x="500" y="40" width="190" height="110" fill="#2430ff"/><text x="595" y="88" text-anchor="middle" class="dt" font-size="24" style="fill:#fbfaf6">Entities + RAG</text><text x="595" y="113" text-anchor="middle" font-size="13" style="fill:#fbfaf6">exact lookup</text><text x="595" y="133" text-anchor="middle" font-size="13" style="fill:#fbfaf6">evidence check</text></g>
+      <g><rect x="750" y="40" width="190" height="110" fill="#ff4a1c"/><text x="845" y="88" text-anchor="middle" class="dt" font-size="24">Router</text><text x="845" y="113" text-anchor="middle" font-size="13">answer · ask</text><text x="845" y="133" text-anchor="middle" font-size="13">guide · hand off</text></g>
+      <g><rect x="1000" y="40" width="200" height="110" fill="#121110"/><text x="1100" y="82" text-anchor="middle" class="dt" font-size="22" style="fill:#fbfaf6">Guarded LLM</text><text x="1100" y="108" text-anchor="middle" class="dt" font-size="22" style="fill:#fbfaf6">+ ActionGuard</text><text x="1100" y="134" text-anchor="middle" font-size="12" style="fill:#e4ff3a">proposes · guard decides</text></g>
+      <path d="M190 95h52M440 95h52M690 95h52M940 95h52" stroke="#121110" stroke-width="4"/>
+      <path d="M236 88l10 7-10 7M486 88l10 7-10 7M736 88l10 7-10 7M986 88l10 7-10 7" fill="none" stroke="#121110" stroke-width="4"/>
+      <g><rect x="1000" y="215" width="200" height="70" fill="#fbfaf6" stroke="#121110" stroke-width="3"/><text x="1100" y="246" text-anchor="middle" class="dt" font-size="20">RobotInterface</text><text x="1100" y="270" text-anchor="middle" font-size="13">one contract</text></g>
+      <path d="M1100 150v58" stroke="#121110" stroke-width="4"/><path d="M1093 200l7 10 7-10" fill="none" stroke="#121110" stroke-width="4"/>
+      <g><rect x="860" y="320" width="150" height="56" fill="#e4ff3a" stroke="#121110" stroke-width="3"/><text x="935" y="353" text-anchor="middle" class="dt" font-size="18">Mock robot</text></g>
+      <g><rect x="1050" y="320" width="150" height="56" fill="none" stroke="#ff4a1c" stroke-width="3" stroke-dasharray="8 6"/><text x="1125" y="353" text-anchor="middle" class="dt" font-size="18">Real robot</text></g>
+      <path d="M1100 285v18H935v12M1100 303h25v12" fill="none" stroke="#121110" stroke-width="3"/>
+      <g><rect x="750" y="215" width="190" height="70" fill="none" stroke="#ff4a1c" stroke-width="3" stroke-dasharray="8 6"/><text x="845" y="246" text-anchor="middle" class="dt" font-size="18">Human feedback</text><text x="845" y="268" text-anchor="middle" font-size="12">offline · router only</text></g>
+      <path d="M845 215v-58" stroke="#121110" stroke-width="3"/><path d="M838 165l7-10 7 10" fill="none" stroke="#121110" stroke-width="3"/>
+      <text x="0" y="250" font-size="14">Solid = built and tested in simulation.</text>
+      <text x="0" y="274" font-size="14" style="fill:#ff4a1c">Dashed = proposed or gated.</text>
+      <text x="0" y="298" font-size="14">Learned parts never bypass the filter or guard.</text>
+    </g>
+  </svg>
+</section>
+
+<section class="scene blue" data-chap="03 · What learns">
+  <div class="ghost">Router</div>
+  <span class="kicker">The learning part</span>
+  <h2>One decision per visit</h2>
+  <p class="say">A contextual bandit looks at the request, how confident retrieval is and the robot's state, then picks a strategy. A hard mask removes options the robot cannot safely do: low battery, not localised, already busy.</p>
+  <div class="three">
+    <div class="card"><h3>Input</h3><ul><li>Intent and places mentioned</li><li>Retrieval score, coverage, conflict</li><li>Language, battery, localisation</li></ul></div>
+    <div class="card"><h3>Actions</h3><ul><li>Answer · lenient answer</li><li>Ask one clarifying question</li><li>Give directions · guide · hand off</li></ul></div>
+    <div class="card"><h3>Learners</h3><ul><li>ε-greedy and LinUCB</li><li>Selected on development data only</li><li>Compared with a dev-tuned threshold rule</li></ul></div>
+  </div>
+</section>
+
+<section class="scene pap" data-chap="04 · First evaluation">
+  <span class="kicker">v1 · simulation · mock LLM</span>
+  <h2>Locked before the test</h2>
+  <p class="say">200 synthetic scenarios in 19 categories, split by template family. Hypotheses, code and data were hash-locked before the held-out test was run once.</p>
+  <table style="width:min(1250px,100%);margin-top:2.6vh">
+    <tr><th>Split</th><th>Scenarios</th><th>Used for</th></tr>
+    <tr><td>Train</td><td>100</td><td>Training the bandit learners</td></tr>
+    <tr><td>Dev</td><td>40</td><td>Choosing learners and tuning the rule</td></tr>
+    <tr class="us"><td>Test</td><td>60 (+30 out-of-distribution)</td><td>One confirmatory run, 4,200 episodes</td></tr>
+  </table>
+  <p class="fine">Internally pre-specified and hash-locked; not registered on an external registry.</p>
+</section>
+
+<section class="scene dark" data-chap="05 · Result">
+  <span class="kicker">Primary result</span>
+  <div class="big">+4.3 pp<small>learned ε-greedy router vs tuned rule · 95 % CI [−0.3, +10.5]</small></div>
+  <p class="tag" style="color:var(--acid)">Inconclusive, as predicted for 60 test scenarios</p>
+  <div class="bars">
+    <div class="brow"><span>Rule-based agent</span><span class="trk"><i style="width:76.7%"></i></span><span class="v">76.7 %</span></div>
+    <div class="brow"><span>Static LLM + RAG</span><span class="trk"><i style="width:85%"></i></span><span class="v">85.0 %</span></div>
+    <div class="brow"><span>Tuned rule router</span><span class="trk"><i style="width:83.3%"></i></span><span class="v">83.3 %</span></div>
+    <div class="brow hl"><span>ε-greedy router</span><span class="trk"><i style="width:87.7%"></i></span><span class="v">87.7 %</span></div>
+    <div class="brow"><span>LinUCB (exploratory)</span><span class="trk"><i style="width:89.3%"></i></span><span class="v">89.3 %</span></div>
+  </div>
+  <p class="fine" style="color:var(--paper)">Task success on the held-out test. 0 executed safety violations in 6,300 simulated episodes: an observation in this simulator, not a safety proof.</p>
+</section>
+
+<section class="scene red" data-chap="06 · What broke">
+  <span class="kicker">Honest failure analysis</span>
+  <h2>Most errors were retrieval</h2>
+  <div class="two">
+    <div class="card"><h3>Found in v1</h3><ul><li>"Meeting room A" and "B" looked identical: the tokenizer dropped single letters.</li><li>"When does the office close?" was read as a place question.</li><li>Out-of-KB questions were sometimes answered from an unrelated policy.</li><li>The scorer missed equivalent Italian records.</li></ul></div>
+    <div class="card"><h3>Repaired in v2</h3><ul><li>Identifier tokens (<code>room_a</code>) and exact entity lookup.</li><li>Ambiguous places now abstain and list candidates.</li><li>Opening-hours questions route to the right record.</li><li>Scorer v2 with explicit equivalence rules; v1 kept frozen.</li></ul></div>
+  </div>
+  <p class="fine">The learned router gained mostly by asking a clarifying question when retrieval looked weak. That observation shaped the next question.</p>
+</section>
+
+<section class="scene acid" data-chap="07 · Research question">
+  <span class="kicker">Next experiment · proposed</span>
+  <h2>Does learning still help<br>once retrieval is fixed?</h2>
+  <div class="grid22">
+    <div class="e"></div><div class="h">Tuned rule router</div><div class="h">Learned bandit router</div>
+    <div class="r">Corrected BM25</div><div class="c"><b>A1</b>rule + keyword retrieval</div><div class="c"><b>B1</b>learned + keyword retrieval</div>
+    <div class="r">Improved RAG</div><div class="c"><b>A2</b>rule + improved retrieval</div><div class="c key"><b>B2</b>learned + improved retrieval</div>
+  </div>
+  <p class="say">Main question: B2 vs A2. Interaction: does the router's advantage shrink when retrieval gets better? Same LLM, skills and safety layer in all four cells.</p>
+</section>
+
+<section class="scene pap" data-chap="08 · Benchmark v2">
+  <span class="kicker">Built · bilingual · office + clinic</span>
+  <div class="big">522<small>scenarios in 118 families · English and Italian</small></div>
+  <table style="width:min(1300px,100%);margin-top:2.6vh">
+    <tr><th>Split</th><th>Scenarios</th><th>Families</th><th>Rule</th></tr>
+    <tr><td>Train</td><td>194</td><td>44</td><td>Shared by every learner</td></tr>
+    <tr><td>Dev</td><td>73</td><td>19</td><td>Tuning and diagnostics only</td></tr>
+    <tr class="us"><td>Holdout</td><td>255</td><td>55</td><td>Hash-locked, never run until the final lock</td></tr>
+  </table>
+  <p class="fine">Families never cross splits; some places and topics exist only in the holdout. Gold labels check required facts, forbidden (stale) facts and answer language. Includes injection, privacy, restricted-area, emergency and clinical-boundary cases.</p>
+</section>
+
+<section class="scene dark" data-chap="09 · Healthcare boundary">
+  <span class="kicker">Clinic reception · lab scenario only</span>
+  <h2>Helpful, never clinical</h2>
+  <div class="two">
+    <div class="card"><h3>In scope</h3><ul><li>Departments, rooms and accessible routes</li><li>Opening and visiting hours, check-in, queue tickets</li><li>Italian and English visitors</li><li>Referral to staff for anything medical</li></ul></div>
+    <div class="card"><h3>Never</h3><ul><li>Diagnosis, triage or treatment advice</li><li>Face identification or audio/video retention</li><li>Hiding that it is an AI</li><li>Learned parts overriding the safety rules</li></ul></div>
+  </div>
+  <p class="fine" style="color:var(--paper)">Synthetic knowledge base, no patient data. Any study with people needs ethics approval first.</p>
+</section>
+
+<section class="scene blue" data-chap="10 · Human feedback">
+  <span class="kicker">Planned · not implemented</span>
+  <h2>Feedback trains the router,<br>not the language model</h2>
+  <div class="three">
+    <div class="card"><h3>P0 · Tuned rule</h3><ul><li>Fixed thresholds</li><li>Baseline in every comparison</li></ul></div>
+    <div class="card"><h3>P1 · Simulation</h3><ul><li>Bandit trained on simulator reward</li><li>Exists today</li></ul></div>
+    <div class="card"><h3>P2 · Human feedback</h3><ul><li>Task outcome + optional rating</li><li>Offline updates, frozen during evaluation</li></ul></div>
+  </div>
+  <p class="fine" style="color:var(--white)">This is contextual-bandit learning from human feedback, not RLHF: RLHF retrains the language model's weights from preference comparisons. An LLM preference-tuning arm is being explored as a separate extension.</p>
+</section>
+
+<section class="scene pap" data-chap="11 · Roadmap">
+  <span class="kicker">Ordered by dependency</span>
+  <h2>What comes next</h2>
+  <div class="steps">
+    <div class="step now"><b>Now</b><span>Fix Italian safety and parsing gaps on dev · train v2 routers · retrieval comparison (keyword, dense, hybrid, rerank) · simulation-based sample size · lock protocol v2</span></div>
+    <div class="step"><b>With an LLM API</b><span>Real-LLM grounded answers and tool calls · scorer validation against human labels · confirmatory 2 × 2 run · latency and cost</span></div>
+    <div class="step"><b>With robot + ethics</b><span>Supervised on-robot skill tests · pilot, then a usability study with healthy adults · human-feedback router learning</span></div>
+  </div>
+</section>
+
+<section class="scene dark" data-chap="12 · Limits">
+  <span class="kicker">What this does not show yet</span>
+  <h2>Stated plainly</h2>
+  <div style="width:min(1250px,100%);margin-top:2.6vh">
+    <div class="lim"><b>01</b><span>All agent results use a deterministic mock LLM; no real LLM has been run yet.</span></div>
+    <div class="lim"><b>02</b><span>Simulation only: robot capabilities were characterised, not validated end to end.</span></div>
+    <div class="lim"><b>03</b><span>Synthetic, author-written scenarios; no participants yet.</span></div>
+    <div class="lim"><b>04</b><span>The learned router's advantage is not established; the v2 holdout may need more families.</span></div>
+  </div>
+  <div class="meta"><span>M.Sc. thesis · Politecnico di Torino</span><span>In collaboration with Teoresi Group</span><span>Author: Sajjad Shahali</span><span>Code: private repository</span></div>
+</section>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const scenes = $$('.scene'), params = new URLSearchParams(location.search);
+const shot = params.get('shot');
+if (shot !== null) {
+  document.documentElement.classList.add('shot'); document.documentElement.style.scrollSnapType = 'none';
+  const i = Math.max(0, Math.min(scenes.length - 1, parseInt(shot, 10) || 0));
+  scenes[i].classList.add('on');
+} else {
+  if (params.has('still')) document.documentElement.style.scrollSnapType = 'none';
+  const list = $('#menuList');
+  scenes.forEach((s, i) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    const [num, ...rest] = s.dataset.chap.split(' · ');
+    b.innerHTML = `<b>${num}</b>${rest.join(' · ')}`;
+    b.onclick = () => { toggleMenu(false); goTo(i); };
+    li.append(b); list.append(li);
+  });
+  const menu = $('#menu'), mb = $('#menuBtn');
+  function toggleMenu(open) { menu.classList.toggle('open', open); mb.setAttribute('aria-expanded', open); }
+  mb.onclick = () => toggleMenu(!menu.classList.contains('open'));
+  const cur = () => { let k = 0; scenes.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight * .4) k = i; }); return k; };
+  function goTo(i) { i = Math.max(0, Math.min(scenes.length - 1, i)); scenes[i].scrollIntoView({behavior: 'smooth'}); }
+  function update() {
+    const h = document.documentElement.scrollHeight - innerHeight;
+    $('#bar').style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`;
+    const k = cur(); $('#chap').textContent = scenes[k].dataset.chap; $('#count').textContent = `${k + 1} / ${scenes.length}`;
+  }
+  addEventListener('scroll', update, {passive: true}); addEventListener('resize', update); update();
+  addEventListener('keydown', e => {
+    const k = e.key;
+    if (k === 'm' || k === 'M') { toggleMenu(!menu.classList.contains('open')); return; }
+    if (k === 'Escape') { toggleMenu(false); return; }
+    if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(k) || (k === ' ' && !e.shiftKey)) { e.preventDefault(); goTo(cur() + 1); }
+    if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(k) || (k === ' ' && e.shiftKey)) { e.preventDefault(); goTo(cur() - 1); }
+    if (k === 'Home') { e.preventDefault(); goTo(0); }
+    if (k === 'End') { e.preventDefault(); goTo(scenes.length - 1); }
+  });
+}
+</script>
+</body>
+</html>
