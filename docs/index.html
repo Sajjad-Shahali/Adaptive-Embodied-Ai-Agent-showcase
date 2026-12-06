@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Adaptive Embodied AI Agent — Greeting Robot</title>
-<meta name="description" content="M.Sc. thesis (Politecnico di Torino, with Teoresi Group): an LLM + RAG reception-robot agent with a learned, safety-constrained strategy router.">
+<title>Adaptive Embodied AI Agent — Service Robot</title>
+<meta name="description" content="M.Sc. thesis (Politecnico di Torino, with Teoresi Group): an LLM + RAG service-robot agent with a learned, safety-constrained strategy router.">
 <link rel="icon" href="data:,">
 <style>
 :root{--paper:#ebe8df;--ink:#121110;--blue:#2430ff;--red:#ff4a1c;--acid:#e4ff3a;--white:#fbfaf6;
@@ -120,17 +120,17 @@ tr.us td{background:var(--acid)}
 <p>Keys: → / Space next · ← previous · Home / End · M index. Add <code>?still</code> to the URL for a static, printable page.</p></nav>
 
 <header class="scene pap hero" data-chap="00 · Opening">
-  <div class="ghost">Reception</div>
+  <div class="ghost">Service</div>
   <span class="kicker">M.Sc. thesis · Politecnico di Torino × Teoresi Group · 2026</span>
   <h1><span>Adaptive</span><span>Embodied</span><span>Agent</span></h1>
-  <p class="tag">A greeting robot that decides to <mark>answer, ask, guide</mark> or hand off.</p>
+  <p class="tag">A service robot that decides to <mark>answer, ask, guide</mark> or hand off.</p>
   <div class="badges"><span class="badge done">LLM tool calling</span><span class="badge done">RAG with abstention</span><span class="badge done">Contextual-bandit router</span><span class="badge wip">Bilingual benchmark</span><span class="badge plan">On-robot validation</span></div>
   <div class="ticker"><div>SAFETY OUTSIDE LEARNING · PRE-SPECIFIED, HASH-LOCKED PROTOCOL · TUNED BASELINE, NOT A WEAK ONE · REPORT NULL RESULTS · SAFETY OUTSIDE LEARNING · PRE-SPECIFIED, HASH-LOCKED PROTOCOL · TUNED BASELINE, NOT A WEAK ONE · REPORT NULL RESULTS · </div></div>
 </header>
 
 <section class="scene dark" data-chap="01 · The problem">
   <span class="kicker">The problem</span>
-  <h2>A receptionist robot<br>must not improvise</h2>
+  <h2>A service robot<br>must not improvise</h2>
   <p class="say">Visitors ask where a room is, when an office opens, or to be walked somewhere. A language model can answer fluently, and that is the risk: a wrong room, an invented opening time, or a movement the robot should not make.</p>
   <div class="three">
     <div class="card"><h3>Grounded answers</h3><ul><li>Answers come from a knowledge base with sources.</li><li>Abstain when evidence is weak, stale or conflicting.</li></ul></div>
@@ -238,7 +238,7 @@ tr.us td{background:var(--acid)}
 </section>
 
 <section class="scene dark" data-chap="09 · Healthcare boundary">
-  <span class="kicker">Clinic reception · lab scenario only</span>
+  <span class="kicker">Clinic front desk · lab scenario only</span>
   <h2>Helpful, never clinical</h2>
   <div class="two">
     <div class="card"><h3>In scope</h3><ul><li>Departments, rooms and accessible routes</li><li>Opening and visiting hours, check-in, queue tickets</li><li>Italian and English visitors</li><li>Referral to staff for anything medical</li></ul></div>

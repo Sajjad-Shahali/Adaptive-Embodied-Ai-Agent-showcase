@@ -1,4 +1,4 @@
-# Adaptive Embodied AI Agent: Greeting Robot
+# Adaptive Embodied AI Agent: Service Robot
 
 [![Presentation preview](docs/media/showcase.gif)](https://sajjad-shahali.github.io/Adaptive-Embodied-Ai-Agent-showcase/)
 
@@ -8,7 +8,7 @@ This is a public showcase of my M.Sc. thesis project at **Politecnico di Torino*
 
 ## What it is
 
-A reception (greeting) robot that understands visitor requests and decides, once per visit, whether to:
+A service robot that helps visitors at a front desk (office or clinic) and decides, once per visit, whether to:
 - **answer** from a knowledge base
 - **ask** one clarifying question
 - **give directions** or **guide** the visitor
@@ -24,7 +24,7 @@ The project combines:
 
 | Part | State |
 |---|---|
-| Rule-based reception baseline | Built and tested (simulation) |
+| Rule-based baseline agent | Built and tested (simulation) |
 | Knowledge base + retrieval with abstention | Built; v2 repairs done |
 | Guarded LLM tool-calling agent | Built with a deterministic **mock** LLM; no real LLM run yet |
 | Contextual-bandit router | Built and evaluated in simulation |
@@ -70,7 +70,7 @@ The project combines:
 
 ## Healthcare boundary
 
-The clinic scenario is non-clinical reception in a lab setting:
+The clinic scenario is non-clinical front-desk service in a lab setting:
 - **In scope:** departments, opening and visiting hours, check-in, accessible routes, Italian and English visitors, and referral to staff for anything medical.
 - **Never:** diagnosis, triage, treatment advice, face identification, or hiding that it is an AI.
 
