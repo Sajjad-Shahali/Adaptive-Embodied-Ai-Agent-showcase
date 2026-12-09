@@ -19,7 +19,7 @@
 
 [![Presentation preview](docs/media/showcase.gif)](https://sajjad-shahali.github.io/Adaptive-Embodied-Ai-Agent-showcase/)
 
-*Click the preview to open the interactive presentation · [watch the 52-second video](https://sajjad-shahali.github.io/Adaptive-Embodied-Ai-Agent-showcase/media/showcase.mp4)*
+*Click the preview to open the interactive presentation · [watch the 64-second video](https://sajjad-shahali.github.io/Adaptive-Embodied-Ai-Agent-showcase/media/showcase.mp4)*
 
 </div>
 
