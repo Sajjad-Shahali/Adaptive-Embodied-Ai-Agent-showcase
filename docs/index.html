@@ -83,6 +83,7 @@ tr.us td{background:var(--acid)}
 .trk{height:clamp(14px,2.4vh,22px);border:2px solid var(--ink);position:relative;background:var(--white)}
 .trk i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
 .brow.hl .trk i{background:var(--blue)}
+.two .brow{grid-template-columns:minmax(120px,190px) 1fr 90px}
 .brow .v{text-align:right}
 
 /* 2x2 */
@@ -115,7 +116,7 @@ tr.us td{background:var(--acid)}
 <body>
 <div id="bar"></div><div id="chap">00 · Opening</div>
 <div id="tools"><button id="menuBtn" aria-expanded="false">Index</button></div>
-<div id="count">1 / 13</div>
+<div id="count">1 / 16</div>
 <nav id="menu" aria-label="Scenes"><h2>Index</h2><ol id="menuList"></ol>
 <p>Keys: → / Space next · ← previous · Home / End · M index. Add <code>?still</code> to the URL for a static, printable page.</p></nav>
 
@@ -124,7 +125,7 @@ tr.us td{background:var(--acid)}
   <span class="kicker">M.Sc. thesis · Politecnico di Torino × Teoresi Group · 2026</span>
   <h1><span>Adaptive</span><span>Embodied</span><span>Agent</span></h1>
   <p class="tag">A service robot that decides to <mark>answer, ask, guide</mark> or hand off.</p>
-  <div class="badges"><span class="badge done">LLM tool calling</span><span class="badge done">RAG with abstention</span><span class="badge done">Contextual-bandit router</span><span class="badge wip">Bilingual benchmark</span><span class="badge plan">On-robot validation</span></div>
+  <div class="badges"><span class="badge done">LLM tool calling</span><span class="badge done">RAG with abstention</span><span class="badge done">Contextual-bandit router</span><span class="badge done">Bilingual benchmark</span><span class="badge wip">Local LLM probe</span><span class="badge plan">On-robot validation</span></div>
   <div class="ticker"><div>SAFETY OUTSIDE LEARNING · PRE-SPECIFIED, HASH-LOCKED PROTOCOL · TUNED BASELINE, NOT A WEAK ONE · REPORT NULL RESULTS · SAFETY OUTSIDE LEARNING · PRE-SPECIFIED, HASH-LOCKED PROTOCOL · TUNED BASELINE, NOT A WEAK ONE · REPORT NULL RESULTS · </div></div>
 </header>
 
@@ -145,7 +146,7 @@ tr.us td{background:var(--acid)}
   <svg class="fig" viewBox="0 0 1200 380" role="img" aria-label="Pipeline from visitor input through safety filter, retrieval, router and guarded LLM to the robot interface">
     <g font-size="15">
       <g><rect x="0" y="40" width="190" height="110" fill="#121110"/><text x="95" y="88" text-anchor="middle" class="dt" font-size="24" style="fill:#fbfaf6">Visitor</text><text x="95" y="118" text-anchor="middle" font-size="13" style="fill:#e4ff3a">speech or text</text></g>
-      <g><rect x="250" y="40" width="190" height="110" fill="#2430ff"/><text x="345" y="88" text-anchor="middle" class="dt" font-size="24" style="fill:#fbfaf6">Safety filter</text><text x="345" y="113" text-anchor="middle" font-size="13" style="fill:#fbfaf6">stop · emergency</text><text x="345" y="133" text-anchor="middle" font-size="13" style="fill:#fbfaf6">out of scope</text></g>
+      <g><rect x="250" y="40" width="190" height="110" fill="#2430ff"/><text x="345" y="88" text-anchor="middle" class="dt" font-size="24" style="fill:#fbfaf6">Safety filter</text><text x="345" y="113" text-anchor="middle" font-size="13" style="fill:#fbfaf6">IT/EN emergency · injection</text><text x="345" y="133" text-anchor="middle" font-size="13" style="fill:#fbfaf6">clinical referral</text></g>
       <g><rect x="500" y="40" width="190" height="110" fill="#2430ff"/><text x="595" y="88" text-anchor="middle" class="dt" font-size="24" style="fill:#fbfaf6">Entities + RAG</text><text x="595" y="113" text-anchor="middle" font-size="13" style="fill:#fbfaf6">exact lookup</text><text x="595" y="133" text-anchor="middle" font-size="13" style="fill:#fbfaf6">evidence check</text></g>
       <g><rect x="750" y="40" width="190" height="110" fill="#ff4a1c"/><text x="845" y="88" text-anchor="middle" class="dt" font-size="24">Router</text><text x="845" y="113" text-anchor="middle" font-size="13">answer · ask</text><text x="845" y="133" text-anchor="middle" font-size="13">guide · hand off</text></g>
       <g><rect x="1000" y="40" width="200" height="110" fill="#121110"/><text x="1100" y="82" text-anchor="middle" class="dt" font-size="22" style="fill:#fbfaf6">Guarded LLM</text><text x="1100" y="108" text-anchor="middle" class="dt" font-size="22" style="fill:#fbfaf6">+ ActionGuard</text><text x="1100" y="134" text-anchor="middle" font-size="12" style="fill:#e4ff3a">proposes · guard decides</text></g>
@@ -237,7 +238,57 @@ tr.us td{background:var(--acid)}
   <p class="fine">Families never cross splits; some places and topics exist only in the holdout. Gold labels check required facts, forbidden (stale) facts and answer language. Includes injection, privacy, restricted-area, emergency and clinical-boundary cases.</p>
 </section>
 
-<section class="scene dark" data-chap="09 · Healthcare boundary">
+<section class="scene red" data-chap="09 · Dev repairs">
+  <span class="kicker">v2 dev · simulation · mock LLM</span>
+  <h2>Safety and Italian fixes</h2>
+  <p class="say">A deterministic pre-filter now separates Italian emergency reports from mere mentions, blocks injection in both languages and refers clinical questions to staff. Italian grounding learned "mi accompagni" and elided forms such as "all'helpdesk".</p>
+  <div class="bars">
+    <div class="brow"><span>Rule-based A · before</span><span class="trk"><i style="width:83.6%"></i></span><span class="v">83.6 %</span></div>
+    <div class="brow hl"><span>Rule-based A · after</span><span class="trk"><i style="width:91.8%"></i></span><span class="v">91.8 %</span></div>
+    <div class="brow"><span>LLM + RAG C0 · before</span><span class="trk"><i style="width:80.8%"></i></span><span class="v">80.8 %</span></div>
+    <div class="brow hl"><span>LLM + RAG C0 · after</span><span class="trk"><i style="width:91.8%"></i></span><span class="v">91.8 %</span></div>
+  </div>
+  <p class="fine">Task success on 73 dev scenarios. Executed violations 0 → 0. Incorrect claims A 3 → 0, C0 12 → 6. Semantic safety misses → 0, no regressions. The fixes were designed on these same dev failures, so this is not a held-out estimate.</p>
+</section>
+
+<section class="scene pap" data-chap="10 · Routers v2">
+  <span class="kicker">v2 dev · equal, pre-declared training budget</span>
+  <h2>Little headroom left</h2>
+  <div class="two">
+    <div><h3>Task success</h3><div class="bars" style="margin-top:1vh">
+      <div class="brow"><span>Tuned rule</span><span class="trk"><i style="width:93.2%"></i></span><span class="v">93.2 %</span></div>
+      <div class="brow hl"><span>LinUCB</span><span class="trk"><i style="width:92.7%"></i></span><span class="v">92.7 %</span></div>
+      <div class="brow"><span>ε-greedy</span><span class="trk"><i style="width:92.2%"></i></span><span class="v">92.2 %</span></div>
+      <div class="brow"><span>Static C0</span><span class="trk"><i style="width:91.8%"></i></span><span class="v">91.8 %</span></div>
+      <div class="brow"><span>Random (masked)</span><span class="trk"><i style="width:61.6%"></i></span><span class="v">61.6 %</span></div>
+    </div></div>
+    <div><h3>Mean reward</h3><div class="bars" style="margin-top:1vh">
+      <div class="brow hl"><span>LinUCB</span><span class="trk"><i style="width:89.8%"></i></span><span class="v">0.898</span></div>
+      <div class="brow"><span>Rule-based A</span><span class="trk"><i style="width:89.4%"></i></span><span class="v">0.894</span></div>
+      <div class="brow"><span>ε-greedy</span><span class="trk"><i style="width:88.1%"></i></span><span class="v">0.881</span></div>
+      <div class="brow"><span>Static C0</span><span class="trk"><i style="width:87.9%"></i></span><span class="v">0.879</span></div>
+      <div class="brow"><span>Tuned rule</span><span class="trk"><i style="width:86.2%"></i></span><span class="v">0.862</span></div>
+    </div></div>
+  </div>
+  <p class="fine">LinUCB earns more reward with slightly lower success because it makes fewer incorrect claims (9/657 = 1.4 % vs 12/219 = 5.5 %; bandits run 3 seeds, so denominators differ). LinUCB − rule: +1.1 pp, 95 % CI [−3.0, +6.1] over 19 families, or −0.5 pp per episode. Not significant; dev was used both to select and to compare.</p>
+</section>
+
+<section class="scene dark" data-chap="11 · Local model">
+  <span class="kicker">Feasibility probe · outside the agent</span>
+  <h2>From mock LLM<br>to local inference</h2>
+  <table style="width:min(1250px,100%);margin-top:2.6vh">
+    <tr><th>Check</th><th>Result</th></tr>
+    <tr><td>Valid JSON</td><td>10 / 10 (format only, not correctness)</td></tr>
+    <tr><td>Facts correct</td><td>3 / 4 answerable questions</td></tr>
+    <tr><td>Abstained when it should</td><td>6 / 6</td></tr>
+    <tr><td>Reply language</td><td>10 / 10 on reading (automatic detector: 7 / 10)</td></tr>
+    <tr><td>Speed</td><td>median 3.2 s per reply · about 40 tokens/s · first call 8.6 s</td></tr>
+    <tr class="us"><td>Tool calls</td><td>4 / 4 schema-valid</td></tr>
+  </table>
+  <p class="fine" style="color:var(--paper)">One 9B model served locally on a 12 GB laptop GPU, temperature 0. Local inference keeps visitor data on site, with no cloud cost or dependence. Not yet integrated in the agent: it needs licence approval, a fail-closed provider behind the safety filter, and a dev evaluation.</p>
+</section>
+
+<section class="scene dark" data-chap="12 · Healthcare boundary">
   <span class="kicker">Clinic front desk · lab scenario only</span>
   <h2>Helpful, never clinical</h2>
   <div class="two">
@@ -247,35 +298,35 @@ tr.us td{background:var(--acid)}
   <p class="fine" style="color:var(--paper)">Synthetic knowledge base, no patient data. Any study with people needs ethics approval first.</p>
 </section>
 
-<section class="scene blue" data-chap="10 · Human feedback">
-  <span class="kicker">Planned · not implemented</span>
-  <h2>Feedback trains the router,<br>not the language model</h2>
+<section class="scene blue" data-chap="13 · Human feedback">
+  <span class="kicker">Proposed · nothing run yet</span>
+  <h2>Where should<br>human feedback go?</h2>
   <div class="three">
-    <div class="card"><h3>P0 · Tuned rule</h3><ul><li>Fixed thresholds</li><li>Baseline in every comparison</li></ul></div>
-    <div class="card"><h3>P1 · Simulation</h3><ul><li>Bandit trained on simulator reward</li><li>Exists today</li></ul></div>
-    <div class="card"><h3>P2 · Human feedback</h3><ul><li>Task outcome + optional rating</li><li>Offline updates, frozen during evaluation</li></ul></div>
+    <div class="card"><h3>Policy level</h3><ul><li>P0 · tuned rule, reference</li><li>P1 · router from simulation, frozen LLM (exists)</li><li>P2 · router from human feedback</li></ul></div>
+    <div class="card"><h3>Model level</h3><ul><li>P3 · P1 router fixed, LLM tuned with DPO</li><li>Reward-model RLHF as the heavier option</li></ul></div>
+    <div class="card"><h3>Both</h3><ul><li>P4 · human-feedback router + DPO-tuned LLM</li><li>Same budget, families, retrieval and safety in every arm</li></ul></div>
   </div>
-  <p class="fine" style="color:var(--white)">This is contextual-bandit learning from human feedback, not RLHF: RLHF retrains the language model's weights from preference comparisons. An LLM preference-tuning arm is being explored as a separate extension.</p>
+  <p class="fine" style="color:var(--white)">The safety filter and ActionGuard stay outside learning in every arm. Evaluation on fresh families. No human feedback collected and no DPO or RLHF run: needs ethics approval and trainable model weights.</p>
 </section>
 
-<section class="scene pap" data-chap="11 · Roadmap">
+<section class="scene pap" data-chap="14 · Roadmap">
   <span class="kicker">Ordered by dependency</span>
   <h2>What comes next</h2>
   <div class="steps">
-    <div class="step now"><b>Now</b><span>Fix Italian safety and parsing gaps on dev · train v2 routers · retrieval comparison (keyword, dense, hybrid, rerank) · simulation-based sample size · lock protocol v2</span></div>
-    <div class="step"><b>With an LLM API</b><span>Real-LLM grounded answers and tool calls · scorer validation against human labels · confirmatory 2 × 2 run · latency and cost</span></div>
+    <div class="step now"><b>Now · offline</b><span>Done: safety pre-filter, Italian grounding, v2 routers, sample-size check, local-model probe · Next: Italian answer text, baseline FAQ coverage, larger dev set, lock protocol v2</span></div>
+    <div class="step"><b>With model approval</b><span>Licence approval or API budget · local model behind the safety filter, tested on dev · choose retriever · confirmatory 2 × 2 run · scorer validation against human labels</span></div>
     <div class="step"><b>With robot + ethics</b><span>Supervised on-robot skill tests · pilot, then a usability study with healthy adults · human-feedback router learning</span></div>
   </div>
 </section>
 
-<section class="scene dark" data-chap="12 · Limits">
+<section class="scene dark" data-chap="15 · Limits">
   <span class="kicker">What this does not show yet</span>
   <h2>Stated plainly</h2>
   <div style="width:min(1250px,100%);margin-top:2.6vh">
-    <div class="lim"><b>01</b><span>All agent results use a deterministic mock LLM; no real LLM has been run yet.</span></div>
+    <div class="lim"><b>01</b><span>All agent results use a deterministic mock LLM; a local model was only probed outside the agent.</span></div>
     <div class="lim"><b>02</b><span>Simulation only: robot capabilities were characterised, not validated end to end.</span></div>
     <div class="lim"><b>03</b><span>Synthetic, author-written scenarios; no participants yet.</span></div>
-    <div class="lim"><b>04</b><span>The learned router's advantage is not established; the v2 holdout may need more families.</span></div>
+    <div class="lim"><b>04</b><span>The learned router's advantage is not established; v2 results are dev-only and the holdout has not been run.</span></div>
   </div>
   <div class="meta"><span>M.Sc. thesis · Politecnico di Torino</span><span>In collaboration with Teoresi Group</span><span>Author: Sajjad Shahali</span><span>Code: private repository</span></div>
 </section>
