@@ -323,4 +323,4 @@ The presentation is one self-contained HTML file (`docs/index.html`) with no ext
 **Sajjad Shahali** · M.Sc. thesis · Politecnico di Torino × Teoresi Group · 2026
 
 </div>
-[![M8ven Score](https://m8ven.ai/badge/mcp/sajjad-shahali-affidavit-research-memory-showcase-w9xz9f?v=b487036b97bc7ce84127ed8a019ca64d)](https://m8ven.ai/mcp/sajjad-shahali-affidavit-research-memory-showcase-w9xz9f?s=readme)
+
